@@ -46,6 +46,11 @@ public final class Flip {
         return canWin() && canLose();
     }
 
+    /** Heads showing: 0–1, or 0–2 with the thumb. */
+    public int headCount() {
+        return (first ? 1 : 0) + (thumb && second ? 1 : 0);
+    }
+
     /** "H", "T", or two letters with the thumb ("HT"). */
     public String code() {
         String a = first ? "H" : "T";

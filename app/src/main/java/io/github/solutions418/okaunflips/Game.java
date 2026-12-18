@@ -10,7 +10,8 @@ import java.util.Properties;
 
 /**
  * The game in progress: completed turns, the current turn, Okaun's base and adjustment, the
- * Krark's Thumb toggle, the manual streak, an unresolved Flip-N batch and the undo stack.
+ * Krark's Thumb toggle, the manual streak, an unresolved Flip-N batch and the undo stack
+ * (flips, corrections and New turn can all be undone).
  * Game totals are always the sum of the turns, so turn stats are never counted twice.
  * No Android code here, so it is unit-tested on the JVM.
  */
@@ -91,7 +92,7 @@ public final class Game {
             if (!f.canWin()) break;
         }
         push(count(flips.size()));
-        for (Flip f : flips) turn.add(f.thumb, f.canWin());
+        for (Flip f : flips) turn.add(f, f.canWin());
         return flips;
     }
 
@@ -139,12 +140,16 @@ public final class Game {
 
     private void resolveManual(Flip f, boolean won) {
         push("1 flip");
-        turn.add(f.thumb, won);
+        turn.add(f, won);
         streak.pending = null;
         streak.last = f;
         streak.lastWon = won;
-        if (won) streak.wins++;
-        else streak.over = true;
+        if (won) {
+            streak.wins++;
+            if (f.thumb) streak.thumbWins++;
+        } else {
+            streak.over = true;
+        }
     }
 
     // ---- flip N ----
@@ -187,7 +192,7 @@ public final class Game {
     private void record(Batch b) {
         b.recorded = true;
         push(count(b.flips.size()));
-        for (int i = 0; i < b.flips.size(); i++) turn.add(b.flips.get(i).thumb, b.won.get(i));
+        for (int i = 0; i < b.flips.size(); i++) turn.add(b.flips.get(i), b.won.get(i));
     }
 
     // ---- corrections, undo, turns ----
@@ -202,17 +207,28 @@ public final class Game {
 
     public void undo() {
         Snapshot s = undo.pop();
+        if (s.newTurn) {
+            completed.remove(completed.size() - 1);
+            okaunAdjust = s.okaunAdjust;
+            batch = s.batch;
+        }
         turn = s.turn;
         streak = s.streak;
     }
 
+    /** Ends this turn. Undo brings it back, with its streak and Okaun adjustment. */
     public void newTurn() {
+        Snapshot s = new Snapshot("new turn", turn.copy(), streak.copy());
+        s.newTurn = true;
+        s.okaunAdjust = okaunAdjust;
+        s.batch = batch;
+        undo.push(s);
+        while (undo.size() > MAX_UNDO) undo.removeLast();
         completed.add(turn);
         turn = new Turn(turn.number + 1);
         okaunAdjust = 0;
         streak = new Streak();
         batch = null;
-        undo.clear();
     }
 
     /** The finished game, for history. */
@@ -234,6 +250,8 @@ public final class Game {
     /** The manual flip streak. */
     public static final class Streak {
         public int wins;
+        /** How many of the wins were Krark's Thumb flips (for the streak's chance). */
+        public int thumbWins;
         public boolean over;
         /** Two coins waiting for continue / stop, or null. */
         public Flip pending;
@@ -244,6 +262,7 @@ public final class Game {
         Streak copy() {
             Streak s = new Streak();
             s.wins = wins;
+            s.thumbWins = thumbWins;
             s.over = over;
             s.pending = pending;
             s.last = last;
@@ -251,8 +270,14 @@ public final class Game {
             return s;
         }
 
+        /** Chance of winning this many in a row with these coins. */
+        public double chance() {
+            return Luck.streak(wins - thumbWins, thumbWins);
+        }
+
         String encode() {
-            return wins + "," + over + "," + code(pending) + "," + code(last) + "," + lastWon;
+            return wins + "," + over + "," + code(pending) + "," + code(last) + "," + lastWon
+                    + "," + thumbWins;
         }
 
         static Streak decode(String s) {
@@ -263,6 +288,7 @@ public final class Game {
             st.pending = p[2].isEmpty() ? null : Flip.parse(p[2]);
             st.last = p[3].isEmpty() ? null : Flip.parse(p[3]);
             st.lastWon = Boolean.parseBoolean(p[4]);
+            if (p.length > 5) st.thumbWins = Integer.parseInt(p[5]);
             return st;
         }
 
@@ -312,6 +338,10 @@ public final class Game {
         final String label;
         final Turn turn;
         final Streak streak;
+        /** Set for a New turn: what else to put back. */
+        boolean newTurn;
+        int okaunAdjust;
+        Batch batch;
 
         Snapshot(String label, Turn turn, Streak streak) {
             this.label = label;
@@ -340,6 +370,11 @@ public final class Game {
             p.setProperty("undo." + i + ".label", s.label);
             p.setProperty("undo." + i + ".turn", s.turn.encode());
             p.setProperty("undo." + i + ".streak", s.streak.encode());
+            if (s.newTurn) {
+                p.setProperty("undo." + i + ".newTurn", "true");
+                p.setProperty("undo." + i + ".okaunAdjust", Integer.toString(s.okaunAdjust));
+                if (s.batch != null) p.setProperty("undo." + i + ".batch", s.batch.encode());
+            }
             i++;
         }
         return p;
@@ -358,9 +393,14 @@ public final class Game {
         if (b != null) g.batch = Batch.decode(b);
         int n = Integer.parseInt(p.getProperty("undo.count", "0"));
         for (int i = 0; i < n; i++) {
-            g.undo.addLast(new Snapshot(p.getProperty("undo." + i + ".label"),
+            Snapshot s = new Snapshot(p.getProperty("undo." + i + ".label"),
                     Turn.decode(p.getProperty("undo." + i + ".turn")),
-                    Streak.decode(p.getProperty("undo." + i + ".streak"))));
+                    Streak.decode(p.getProperty("undo." + i + ".streak")));
+            s.newTurn = Boolean.parseBoolean(p.getProperty("undo." + i + ".newTurn"));
+            s.okaunAdjust = Integer.parseInt(p.getProperty("undo." + i + ".okaunAdjust", "0"));
+            String b2 = p.getProperty("undo." + i + ".batch");
+            if (b2 != null) s.batch = Batch.decode(b2);
+            g.undo.addLast(s);
         }
         return g;
     }

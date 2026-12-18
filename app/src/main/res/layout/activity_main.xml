@@ -60,6 +60,63 @@
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp" />
 
+                <TextView
+                    style="@style/CardLabel"
+                    android:layout_marginTop="14dp"
+                    android:text="Base power / toughness" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:id="@+id/power_minus"
+                        style="@style/StepButton"
+                        android:text="−"
+                        android:contentDescription="Lower base power" />
+
+                    <TextView
+                        android:id="@+id/power_value"
+                        style="@style/StepValue"
+                        android:contentDescription="Base power. Tap to type" />
+
+                    <TextView
+                        android:id="@+id/power_plus"
+                        style="@style/StepButton"
+                        android:text="+"
+                        android:contentDescription="Raise base power" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="/"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="26sp"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:id="@+id/tough_minus"
+                        style="@style/StepButton"
+                        android:text="−"
+                        android:contentDescription="Lower base toughness" />
+
+                    <TextView
+                        android:id="@+id/tough_value"
+                        style="@style/StepValue"
+                        android:contentDescription="Base toughness. Tap to type" />
+
+                    <TextView
+                        android:id="@+id/tough_plus"
+                        style="@style/StepButton"
+                        android:text="+"
+                        android:contentDescription="Raise base toughness" />
+                </LinearLayout>
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -68,41 +125,28 @@
                     android:gravity="center_vertical">
 
                     <TextView
-                        android:id="@+id/edit_base"
-                        style="@style/Button.Secondary"
-                        android:layout_width="wrap_content"
-                        android:layout_weight="0"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        android:textSize="16sp" />
-
-                    <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                        style="@style/CardLabel"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="Doublings this turn" />
 
                     <TextView
                         android:id="@+id/doublings_minus"
-                        style="@style/Button.Secondary"
-                        android:layout_width="56dp"
-                        android:layout_weight="0"
+                        style="@style/StepButton"
                         android:text="−"
-                        android:textSize="26sp"
                         android:contentDescription="One less doubling" />
 
                     <TextView
                         android:id="@+id/doublings"
-                        android:layout_width="76dp"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp"
-                        android:lineSpacingMultiplier="0.9" />
+                        style="@style/StepValue"
+                        android:background="@null"
+                        android:clickable="false"
+                        android:focusable="false" />
 
                     <TextView
                         android:id="@+id/doublings_plus"
-                        style="@style/Button.Secondary"
-                        android:layout_width="56dp"
-                        android:layout_weight="0"
+                        style="@style/StepButton"
                         android:text="+"
-                        android:textSize="26sp"
                         android:contentDescription="One more doubling" />
                 </LinearLayout>
             </LinearLayout>
@@ -180,23 +224,23 @@
                     android:orientation="horizontal">
 
                     <LinearLayout style="@style/StatColumn">
-                        <TextView android:id="@+id/game_flips" style="@style/StatValue" />
+                        <TextView android:id="@+id/game_coins" style="@style/StatValue" />
                         <TextView style="@style/StatName" android:text="flips" />
                     </LinearLayout>
 
                     <LinearLayout style="@style/StatColumn">
-                        <TextView android:id="@+id/game_wins" style="@style/StatValue" />
-                        <TextView style="@style/StatName" android:text="won" />
+                        <TextView android:id="@+id/game_heads" style="@style/StatValue" />
+                        <TextView style="@style/StatName" android:text="heads" />
                     </LinearLayout>
 
                     <LinearLayout style="@style/StatColumn">
-                        <TextView android:id="@+id/game_pct" style="@style/StatValue" />
-                        <TextView style="@style/StatName" android:text="win rate" />
+                        <TextView android:id="@+id/game_heads_rate" style="@style/StatValue" />
+                        <TextView style="@style/StatName" android:text="heads rate" />
                     </LinearLayout>
 
                     <LinearLayout style="@style/StatColumn">
-                        <TextView android:id="@+id/game_luck" style="@style/StatValue" />
-                        <TextView style="@style/StatName" android:text="luck pctl" />
+                        <TextView android:id="@+id/game_chance" style="@style/StatValue.Fit" />
+                        <TextView style="@style/StatName" android:text="this lucky" />
                     </LinearLayout>
                 </LinearLayout>
 

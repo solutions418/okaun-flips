@@ -53,7 +53,8 @@ public class HistoryActivity extends Activity {
 
     static String line(GameRecord g) {
         Stats s = g.stats;
-        return s.flips + (s.flips == 1 ? " flip" : " flips") + " · " + s.wins + " won · "
-                + s.percent() + " · " + Luck.label(s.percentile()) + " pctl";
+        String heads = s.headsKnown() ? s.heads + " heads" : "heads not counted";
+        return s.coins + (s.coins == 1 ? " flip" : " flips") + " · " + heads + " · "
+                + s.headsRate() + " · " + Luck.percent(s.chance()) + " this lucky";
     }
 }

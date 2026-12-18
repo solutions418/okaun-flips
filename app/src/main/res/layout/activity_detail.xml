@@ -41,17 +41,17 @@
 
                     <LinearLayout style="@style/StatColumn">
                         <TextView android:id="@+id/wins" style="@style/StatValue" />
-                        <TextView style="@style/StatName" android:text="won" />
+                        <TextView style="@style/StatName" android:text="heads" />
                     </LinearLayout>
 
                     <LinearLayout style="@style/StatColumn">
                         <TextView android:id="@+id/pct" style="@style/StatValue" />
-                        <TextView style="@style/StatName" android:text="win rate" />
+                        <TextView style="@style/StatName" android:text="heads rate" />
                     </LinearLayout>
 
                     <LinearLayout style="@style/StatColumn">
-                        <TextView android:id="@+id/luck" style="@style/StatValue" />
-                        <TextView style="@style/StatName" android:text="luck pctl" />
+                        <TextView android:id="@+id/luck" style="@style/StatValue.Fit" />
+                        <TextView style="@style/StatName" android:text="this lucky" />
                     </LinearLayout>
                 </LinearLayout>
 

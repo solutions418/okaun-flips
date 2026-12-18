@@ -53,6 +53,22 @@ final class Ui {
                 + " · " + t.wins() + " won · Okaun " + g.okaunPt();
     }
 
+    /**
+     * "Chance of 4 wins in a row: 6.3% (1 in 16)". A plain flip wins 1/2 of the time, a Krark's
+     * Thumb flip 3/4. Empty for no wins.
+     */
+    static String streakChance(int singleWins, int thumbWins) {
+        int wins = singleWins + thumbWins;
+        if (wins == 0) return "";
+        double p = Luck.streak(singleWins, thumbWins);
+        String with = thumbWins == 0 ? ""
+                : singleWins == 0 ? " with Krark’s Thumb"
+                : " (" + thumbWins + " with Krark’s Thumb)";
+        String oneIn = Luck.oneIn(p);
+        return "Chance of " + wins + (wins == 1 ? " win" : " wins") + " in a row" + with + ": "
+                + Luck.percent(p) + (oneIn == null ? "" : " (" + oneIn + ")");
+    }
+
     /** Flip codes coloured green (won) or red (lost), e.g. "H  HT  TT". */
     static CharSequence log(Activity a, List<Flip> flips, List<Boolean> won, int count) {
         SpannableStringBuilder sb = new SpannableStringBuilder();

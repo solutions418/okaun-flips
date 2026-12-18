@@ -27,13 +27,14 @@ public class GameDetailActivity extends Activity {
         Stats s = g.stats;
         text(R.id.when, HistoryActivity.when(this, g) + " · lasted " + DateUtils.formatElapsedTime(
                 Math.max(0, (g.endedAt - g.startedAt) / 1000)));
-        text(R.id.flips, String.valueOf(s.flips));
-        text(R.id.wins, String.valueOf(s.wins));
-        text(R.id.pct, s.percent());
-        text(R.id.luck, Luck.label(s.percentile()));
+        text(R.id.flips, String.valueOf(s.coins));
+        text(R.id.wins, s.headsKnown() ? String.valueOf(s.heads) : "—");
+        text(R.id.pct, s.headsRate());
+        text(R.id.luck, Luck.percent(s.chance()));
         int best = 0;
         for (Turn t : g.turns) best = Math.max(best, t.wins());
-        text(R.id.extra, g.turns.size() + (g.turns.size() == 1 ? " turn" : " turns")
+        text(R.id.extra, s.wins + " of " + s.flips + " flips won (" + s.percent() + ") · "
+                + g.turns.size() + (g.turns.size() == 1 ? " turn" : " turns")
                 + " · " + s.thumbFlips + " with Krark’s Thumb"
                 + " · best turn " + best + (best == 1 ? " win" : " wins") + " (Okaun ×"
                 + Okaun.format(Okaun.pt(1, best)) + ")");

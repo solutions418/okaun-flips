@@ -43,7 +43,12 @@ public class MainActivity extends Activity {
         findViewById(R.id.doublings_plus).setOnClickListener(v -> adjust(+1));
         findViewById(R.id.doublings_minus).setOnClickListener(v -> adjust(-1));
         findViewById(R.id.edit_turn).setOnClickListener(v -> editTurn());
-        findViewById(R.id.edit_base).setOnClickListener(v -> editBase());
+        findViewById(R.id.power_value).setOnClickListener(v -> editBase());
+        findViewById(R.id.tough_value).setOnClickListener(v -> editBase());
+        findViewById(R.id.power_minus).setOnClickListener(v -> stepBase(-1, 0));
+        findViewById(R.id.power_plus).setOnClickListener(v -> stepBase(+1, 0));
+        findViewById(R.id.tough_minus).setOnClickListener(v -> stepBase(0, -1));
+        findViewById(R.id.tough_plus).setOnClickListener(v -> stepBase(0, +1));
         findViewById(R.id.new_game).setOnClickListener(v -> confirmNewGame());
 
         ((TextView) findViewById(R.id.about)).setText(about());
@@ -75,7 +80,12 @@ public class MainActivity extends Activity {
         String adj = g.okaunAdjust == 0 ? "" : (g.okaunAdjust > 0 ? " +" : " −")
                 + Math.abs(g.okaunAdjust) + " manual";
         text(R.id.okaun_detail, wins + adj + " → doubled " + d + (d == 1 ? " time" : " times"));
-        text(R.id.edit_base, "Base " + g.basePower + "/" + g.baseToughness);
+        text(R.id.power_value, String.valueOf(g.basePower));
+        text(R.id.tough_value, String.valueOf(g.baseToughness));
+        Ui.enable(findViewById(R.id.power_minus), g.basePower > 0);
+        Ui.enable(findViewById(R.id.power_plus), g.basePower < Okaun.MAX_BASE);
+        Ui.enable(findViewById(R.id.tough_minus), g.baseToughness > 0);
+        Ui.enable(findViewById(R.id.tough_plus), g.baseToughness < Okaun.MAX_BASE);
         String num = String.valueOf(d);
         android.text.SpannableString ds = new android.text.SpannableString(num + "\n"
                 + (d == 1 ? "doubling" : "doublings"));
@@ -88,16 +98,30 @@ public class MainActivity extends Activity {
         text(R.id.turn_wins, String.valueOf(t.wins()));
         text(R.id.turn_pct, Stats.percent(t.wins(), t.flips()));
 
-        text(R.id.game_flips, String.valueOf(gs.flips));
-        text(R.id.game_wins, String.valueOf(gs.wins));
-        text(R.id.game_pct, gs.percent());
-        double p = gs.percentile();
-        text(R.id.game_luck, Luck.label(p));
-        text(R.id.luck_text, Double.isNaN(p)
-                ? "Flip to see how lucky you are."
-                : "Luckier than about " + Math.round(p) + "% of players making the same flips.");
+        // Game stats count every coin: a Krark's Thumb flip is two.
+        text(R.id.game_coins, String.valueOf(gs.coins));
+        text(R.id.game_heads, gs.headsKnown() ? String.valueOf(gs.heads) : "—");
+        text(R.id.game_heads_rate, gs.headsRate());
+        double chance = gs.chance();
+        text(R.id.game_chance, Luck.percent(chance));
+        String luck;
+        if (gs.coins == 0) luck = "Flip to see how lucky you are.";
+        else if (!gs.headsKnown()) luck = "Heads weren’t counted for thumb flips before version 1.1.";
+        else luck = "Chance of " + gs.heads + " or more heads from " + gs.coins
+                + (gs.coins == 1 ? " coin: " : " coins: ") + Luck.percent(chance)
+                + (gs.thumbFlips > 0 ? ". Each Krark’s Thumb flip counts as 2 coins." : ".");
+        text(R.id.luck_text, luck);
 
         Ui.undoButton(findViewById(R.id.undo), g);
+    }
+
+    private void stepBase(int dPower, int dToughness) {
+        Game g = store().game();
+        g.basePower = Math.max(0, Math.min(Okaun.MAX_BASE, g.basePower + dPower));
+        g.baseToughness = Math.max(0, Math.min(Okaun.MAX_BASE, g.baseToughness + dToughness));
+        store().save();
+        Ui.hapticTick(findViewById(R.id.okaun_pt));
+        refresh();
     }
 
     private void adjust(int delta) {
@@ -166,12 +190,11 @@ public class MainActivity extends Activity {
             version = " " + getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
         } catch (PackageManager.NameNotFoundException ignored) {
         }
-        String credit = "App design by Sheep627";
+        String credit = "Okaun Flips" + version;
         String body = credit + "\n"
-                + "Sheep627 designed this app’s concept, rules and screens for an "
-                + "Okaun, Eye of Chaos and Zndrsplt, Eye of Wisdom Commander deck, "
-                + "where heads is always a win.\n\n"
-                + "Okaun Flips" + version + " · No ads, no tracking, no internet. "
+                + "For an Okaun, Eye of Chaos and Zndrsplt, Eye of Wisdom Commander deck, "
+                + "where heads is always a win.\n"
+                + "No ads, no tracking, no internet. "
                 + "Everything stays on this phone.\n"
                 + "Unofficial fan tool, not affiliated with Wizards of the Coast.";
         android.text.SpannableString span = new android.text.SpannableString(body);

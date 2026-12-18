@@ -45,7 +45,8 @@ public class HistoryTest {
         assertEquals(5, r.games().get(0).stats.flips);
         assertEquals(3, r.games().get(0).stats.wins);
         assertEquals(1000, r.games().get(1).startedAt);
-        assertEquals(r.games().get(1).stats.percentile(), h.games().get(1).stats.percentile(), 0);
+        assertEquals(3, r.games().get(1).stats.coins);
+        assertEquals(2, r.games().get(1).stats.heads);
     }
 
     @Test

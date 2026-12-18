@@ -1,8 +1,8 @@
 package io.github.solutions418.okaunflips;
 
 /**
- * Counters for one turn. Flips are kept apart by whether Krark's Thumb was on, because a
- * thumb flip is won 75% of the time instead of 50%, which matters for the luck percentile.
+ * Counters for one turn: flips done/won (kept apart by whether Krark's Thumb was on), and the
+ * physical coins tossed and how many landed heads (a thumb flip is two coins).
  */
 public final class Turn {
     public final int number;
@@ -10,13 +10,29 @@ public final class Turn {
     public int singleFlips, singleWins;
     /** Krark's Thumb flips done / won. */
     public int thumbFlips, thumbWins;
+    /** Physical coins tossed, and how many landed heads (-1 if not known: saved by 1.0). */
+    public int coins, heads;
 
     public Turn(int number) {
         this.number = number;
     }
 
+    public Turn(int number, int singleFlips, int singleWins, int thumbFlips, int thumbWins,
+                int coins, int heads) {
+        this(number, singleFlips, singleWins, thumbFlips, thumbWins);
+        this.coins = coins;
+        this.heads = heads;
+    }
+
+    public boolean headsKnown() {
+        return heads >= 0;
+    }
+
+    /** Without coin counts (from version 1.0): heads are only known if no thumb flips. */
     public Turn(int number, int singleFlips, int singleWins, int thumbFlips, int thumbWins) {
         this.number = number;
+        this.coins = singleFlips + 2 * thumbFlips;
+        this.heads = thumbFlips == 0 ? singleWins : -1;
         this.singleFlips = singleFlips;
         this.singleWins = singleWins;
         this.thumbFlips = thumbFlips;
@@ -32,7 +48,11 @@ public final class Turn {
         return singleWins + thumbWins;
     }
 
-    public void add(boolean thumb, boolean won) {
+    /** Records a resolved flip: its coins and heads, and whether it was kept as a win. */
+    public void add(Flip f, boolean won) {
+        coins += f.thumb ? 2 : 1;
+        if (heads >= 0) heads += f.headCount();
+        boolean thumb = f.thumb;
         if (thumb) {
             thumbFlips++;
             if (won) thumbWins++;
@@ -43,13 +63,14 @@ public final class Turn {
     }
 
     public Turn copy() {
-        return new Turn(number, singleFlips, singleWins, thumbFlips, thumbWins);
+        return new Turn(number, singleFlips, singleWins, thumbFlips, thumbWins, coins, heads);
     }
 
     /**
      * Sets this turn's totals to {@code flips} / {@code wins} (a manual correction). Wins and
      * losses that are added go to the kind of flip currently selected ({@code thumb}); ones that
-     * are taken away come from that kind first, then from the other.
+     * are taken away come from that kind first, then from the other. Coins and heads are not
+     * changed: they record what the coins actually showed.
      */
     public void correct(int flips, int wins, boolean thumb) {
         if (flips < 0 || wins < 0 || wins > flips) {
@@ -94,11 +115,17 @@ public final class Turn {
     }
 
     public String encode() {
-        return number + "," + singleFlips + "," + singleWins + "," + thumbFlips + "," + thumbWins;
+        return number + "," + singleFlips + "," + singleWins + "," + thumbFlips + "," + thumbWins
+                + "," + coins + "," + heads;
     }
 
     public static Turn decode(String s) {
         String[] p = s.split(",");
+        if (p.length >= 7) {
+            return new Turn(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]),
+                    Integer.parseInt(p[3]), Integer.parseInt(p[4]), Integer.parseInt(p[5]),
+                    Integer.parseInt(p[6]));
+        }
         return new Turn(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]),
                 Integer.parseInt(p[3]), Integer.parseInt(p[4]));
     }

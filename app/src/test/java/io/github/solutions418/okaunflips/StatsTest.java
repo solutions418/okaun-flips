@@ -62,13 +62,92 @@ public class StatsTest {
     }
 
     @Test
-    public void newTurnClearsUndoAndAdjustment() {
+    public void newTurnIsUndoable() {
         Game g = new Game(0);
-        g.flipBatch(new Script("H"), 1);
+        g.thumb = true;
+        g.manualFlip(new Script("HH"));
+        g.manualContinue();
+        g.flipBatch(new Script("HT"), 1); // waiting for a choice
         g.okaunAdjust = 2;
         g.newTurn();
-        assertFalse(g.canUndo());
+        assertEquals(2, g.turn().number);
         assertEquals(0, g.okaunAdjust);
+        assertNull(g.batch());
+        assertEquals("new turn", g.undoLabel());
+
+        g.undo();
+        assertEquals(1, g.turn().number);
+        assertEquals(1, g.turn().flips());
+        assertEquals(2, g.okaunAdjust);
+        assertEquals(1, g.streak().wins);
+        assertNotNull(g.batch());
+        assertEquals(1, g.turns().size());
+        assertEquals(1, g.gameStats().flips); // not counted twice
+        // Earlier undo steps still work on the restored turn.
+        assertEquals("1 flip", g.undoLabel());
+        g.undo();
+        assertEquals(0, g.turn().flips());
+    }
+
+    @Test
+    public void newTurnUndoSurvivesRestart() {
+        Game g = new Game(0);
+        g.flipBatch(new Script("HH"), 2);
+        g.okaunAdjust = -1;
+        g.newTurn();
+        g.flipBatch(new Script("T"), 1);
+        Game r = Game.decode(g.encode());
+        r.undo(); // the T flip
+        r.undo(); // the new turn
+        assertEquals(1, r.turn().number);
+        assertEquals(2, r.turn().wins());
+        assertEquals(-1, r.okaunAdjust);
+        assertEquals("8/8", r.okaunPt());
+    }
+
+    @Test
+    public void gameCountsCoinsAndHeads() {
+        Game g = new Game(0);
+        g.flipBatch(new Script("HTH"), 3); // 3 coins, 2 heads
+        g.newTurn();
+        g.thumb = true;
+        g.autoStreak(new Script("HT HH TT")); // 6 coins, 3 heads
+        Stats s = g.gameStats();
+        assertEquals(6, s.flips);
+        assertEquals(9, s.coins);
+        assertEquals(5, s.heads);
+        assertEquals("56%", s.headsRate());
+        assertEquals(Luck.atLeast(9, 5), s.chance(), 0);
+        // Turn stats stay flips and wins.
+        assertEquals(3, g.turn().flips());
+        assertEquals(2, g.turn().wins());
+    }
+
+    @Test
+    public void correctionLeavesCoinsAlone() {
+        Game g = new Game(0);
+        g.flipBatch(new Script("HHT"), 3);
+        g.correctTurn(1, 1);
+        assertEquals(1, g.gameStats().flips);
+        assertEquals(3, g.gameStats().coins);
+        assertEquals(2, g.gameStats().heads);
+    }
+
+    @Test
+    public void readsVersionOneTurns() {
+        // 1.0 saved number,singleFlips,singleWins,thumbFlips,thumbWins only.
+        Turn plain = Turn.decode("1,4,3,0,0");
+        assertEquals(4, plain.coins);
+        assertEquals(3, plain.heads); // a plain win is a head
+        Turn thumb = Turn.decode("2,1,1,2,1");
+        assertEquals(5, thumb.coins);
+        assertFalse(thumb.headsKnown());
+        Stats s = new Stats(java.util.Arrays.asList(plain, thumb));
+        assertEquals("—", s.headsRate());
+        assertTrue(Double.isNaN(s.chance()));
+        Game.Streak st = Game.Streak.decode("3,false,,H,true");
+        assertEquals(3, st.wins);
+        assertEquals(0, st.thumbWins);
     }
 
     @Test

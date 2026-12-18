@@ -216,17 +216,22 @@ public class StreakActivity extends Activity {
             if (!animating) blank();
             text(R.id.result, "Ready");
             text(R.id.streak, "");
+            text(R.id.streak_chance, "");
             text(R.id.log, "");
             flip.setText("Flip until I lose");
             return;
         }
         List<Boolean> won = new ArrayList<>();
-        int wins = 0;
+        int wins = 0, thumbWins = 0;
         for (int i = 0; i < autoFlips.size(); i++) {
             boolean w = autoFlips.get(i).canWin();
             won.add(w);
-            if (w && i < shown) wins++;
+            if (w && i < shown) {
+                wins++;
+                if (autoFlips.get(i).thumb) thumbWins++;
+            }
         }
+        text(R.id.streak_chance, Ui.streakChance(wins - thumbWins, thumbWins));
         ((TextView) findViewById(R.id.log)).setText(Ui.log(this, autoFlips, won, shown));
         if (animating) {
             text(R.id.result, "Flipping…");
@@ -243,6 +248,7 @@ public class StreakActivity extends Activity {
 
     private void refreshManual(Game g, Game.Streak st) {
         text(R.id.log, "");
+        text(R.id.streak_chance, Ui.streakChance(st.wins - st.thumbWins, st.thumbWins));
         boolean deciding = st.pending != null && !animating;
         Ui.show(findViewById(R.id.choice_row), deciding);
         Ui.show(flip, !deciding);

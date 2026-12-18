@@ -158,4 +158,23 @@ public class StreakTest {
         assertEquals(2, g.turn().flips());
         assertEquals(1, g.turn().wins());
     }
+
+    @Test
+    public void streakChanceUsesHalfAndThreeQuarters() {
+        Game g = new Game(0);
+        Script s = new Script("HH HH HT");
+        g.manualFlip(s);
+        g.manualFlip(s);
+        assertEquals(0.25, g.streak().chance(), 1e-12);
+        g.thumb = true;
+        g.manualFlip(s);
+        g.manualContinue();
+        g.manualFlip(s);
+        g.manualContinue();
+        assertEquals(4, g.streak().wins);
+        assertEquals(2, g.streak().thumbWins);
+        assertEquals(0.25 * 0.75 * 0.75, g.streak().chance(), 1e-12);
+        g.undo();
+        assertEquals(1, g.streak().thumbWins);
+    }
 }
