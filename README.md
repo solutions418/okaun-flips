@@ -29,7 +29,7 @@ The coin uses the system's cryptographic random source (`SecureRandom`), a fair 
 
 ## Install
 
-1. On your phone, download `okaun-flips-1.0.0.apk`.
+1. On your phone, open the [latest release](https://github.com/solutions418/okaun-flips/releases/latest) and download `okaun-flips-*.apk`.
 2. Open the downloaded file. Android will ask you to allow your browser (or Files app) to install unknown apps. Allow it for that app, then go back and tap **Install**.
 3. If Google Play Protect warns that it doesn't recognise the app, choose **Install anyway**. It only says this because the app isn't from the Play Store.
 
