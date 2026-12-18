@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- No permissions at all: no network, no storage. Everything stays in the app's own files. -->
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/AppTheme">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".StreakActivity" android:parentActivityName=".MainActivity" />
+        <activity android:name=".FlipNActivity" android:parentActivityName=".MainActivity" />
+        <activity android:name=".HistoryActivity" android:parentActivityName=".MainActivity" />
+        <activity android:name=".GameDetailActivity" android:parentActivityName=".HistoryActivity" />
+    </application>
+</manifest>

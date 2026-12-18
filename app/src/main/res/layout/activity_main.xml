@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Okaun &amp; Zndrsplt"
+                android:textColor="@color/accent"
+                android:textSize="24sp"
+                android:fontFamily="sans-serif-medium" />
+
+            <TextView
+                android:id="@+id/game_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
+
+            <!-- Okaun P/T -->
+            <LinearLayout style="@style/Card">
+
+                <TextView style="@style/CardLabel" android:text="Okaun, Eye of Chaos" />
+
+                <TextView
+                    android:id="@+id/okaun_pt"
+                    android:layout_width="match_parent"
+                    android:layout_height="72dp"
+                    android:gravity="center_vertical"
+                    android:textColor="@color/text_primary"
+                    android:textSize="56sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="20sp"
+                    android:autoSizeMaxTextSize="56sp" />
+
+                <TextView
+                    android:id="@+id/okaun_detail"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:id="@+id/edit_base"
+                        style="@style/Button.Secondary"
+                        android:layout_width="wrap_content"
+                        android:layout_weight="0"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:textSize="16sp" />
+
+                    <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+
+                    <TextView
+                        android:id="@+id/doublings_minus"
+                        style="@style/Button.Secondary"
+                        android:layout_width="56dp"
+                        android:layout_weight="0"
+                        android:text="−"
+                        android:textSize="26sp"
+                        android:contentDescription="One less doubling" />
+
+                    <TextView
+                        android:id="@+id/doublings"
+                        android:layout_width="76dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp"
+                        android:lineSpacingMultiplier="0.9" />
+
+                    <TextView
+                        android:id="@+id/doublings_plus"
+                        style="@style/Button.Secondary"
+                        android:layout_width="56dp"
+                        android:layout_weight="0"
+                        android:text="+"
+                        android:textSize="26sp"
+                        android:contentDescription="One more doubling" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <include layout="@layout/thumb_toggle" />
+
+            <!-- This turn -->
+            <LinearLayout style="@style/Card">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:id="@+id/turn_label"
+                        style="@style/CardLabel"
+                        android:layout_width="0dp"
+                        android:layout_weight="1" />
+
+                    <TextView
+                        android:id="@+id/edit_turn"
+                        style="@style/Button.Secondary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_weight="0"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:text="Edit"
+                        android:textSize="15sp"
+                        android:contentDescription="Edit this turn’s flips" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout style="@style/StatColumn">
+                        <TextView android:id="@+id/turn_flips" style="@style/StatValue" />
+                        <TextView style="@style/StatName" android:text="flips" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/StatColumn">
+                        <TextView android:id="@+id/turn_wins" style="@style/StatValue" />
+                        <TextView style="@style/StatName" android:text="won" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/StatColumn">
+                        <TextView android:id="@+id/turn_pct" style="@style/StatValue" />
+                        <TextView style="@style/StatName" android:text="win rate" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/new_turn"
+                    style="@style/Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_weight="0"
+                    android:layout_marginTop="12dp"
+                    android:text="New turn" />
+            </LinearLayout>
+
+            <!-- This game -->
+            <LinearLayout style="@style/Card">
+
+                <TextView style="@style/CardLabel" android:text="This game" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout style="@style/StatColumn">
+                        <TextView android:id="@+id/game_flips" style="@style/StatValue" />
+                        <TextView style="@style/StatName" android:text="flips" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/StatColumn">
+                        <TextView android:id="@+id/game_wins" style="@style/StatValue" />
+                        <TextView style="@style/StatName" android:text="won" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/StatColumn">
+                        <TextView android:id="@+id/game_pct" style="@style/StatValue" />
+                        <TextView style="@style/StatName" android:text="win rate" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/StatColumn">
+                        <TextView android:id="@+id/game_luck" style="@style/StatValue" />
+                        <TextView style="@style/StatName" android:text="luck pctl" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/luck_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/new_game"
+                        style="@style/Button.Secondary"
+                        android:text="New game" />
+
+                    <View android:layout_width="12dp" android:layout_height="1dp" />
+
+                    <TextView
+                        android:id="@+id/history"
+                        style="@style/Button.Secondary"
+                        android:text="History" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- About / design credit -->
+            <TextView
+                android:id="@+id/about"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center_horizontal"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp"
+                android:lineSpacingMultiplier="1.15" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Thumb zone: the actions used most, at the bottom -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/bar"
+        android:padding="12dp">
+
+        <TextView
+            android:id="@+id/undo"
+            style="@style/Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_weight="0" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/open_streak"
+                style="@style/Button.Primary"
+                android:text="Flip streak" />
+
+            <View android:layout_width="12dp" android:layout_height="1dp" />
+
+            <TextView
+                android:id="@+id/open_coins"
+                style="@style/Button.Primary"
+                android:text="Flip coins" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
