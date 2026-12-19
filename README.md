@@ -2,7 +2,7 @@
 
 A coin-flip tracker for an **Okaun, Eye of Chaos / Zndrsplt, Eye of Wisdom** Commander deck, for Android. Heads is always a win. No ads, no tracking, no permissions at all, and no network access. Everything is saved and calculated on the phone.
 
-**App design by Sheep627.** Sheep627 designed the concept, the rules and the screens. Unofficial fan tool, not affiliated with Wizards of the Coast.
+Unofficial fan tool, not affiliated with Wizards of the Coast.
 
 <img src="docs/home-playing.png" alt="Home screen: Okaun 24/32 with +/- buttons for base power and toughness" width="240"> <img src="docs/home-game.png" alt="Game stats: flips, heads, heads rate and the chance of doing this well" width="240"> <img src="docs/streak-manual-choice.png" alt="Manual flip streak with Krark's Thumb: heads and tails, choose continue or stop" width="240"> <img src="docs/flipn-choose.png" alt="Flip 3 with Krark's Thumb: pick win or loss on the heads + tails flip" width="240">
 
