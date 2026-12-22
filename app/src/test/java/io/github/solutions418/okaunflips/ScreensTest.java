@@ -418,6 +418,26 @@ public class ScreensTest {
         assertEquals("Kept tails · streak over", text(a, R.id.result));
     }
 
+    @Test
+    public void infoOpensAboutPopup() throws Exception {
+        MainActivity a = start(MainActivity.class);
+        render(a, "home-info-icon");
+        click(a, R.id.info);
+        ShadowLooper.idleMainLooper();
+        AlertDialog d = (AlertDialog) ShadowDialog.getLatestDialog();
+        assertTrue(d.isShowing());
+        String msg = ((TextView) d.findViewById(android.R.id.message)).getText().toString();
+        assertTrue(msg.contains("Version " + BuildConfig.VERSION_NAME));
+        assertTrue(msg.contains("github.com/solutions418"));
+        assertTrue(msg.contains("github.com/solutions418/okaun-flips"));
+        View w = d.getWindow().getDecorView();
+        Bitmap bmp = Bitmap.createBitmap(w.getWidth(), w.getHeight(), Bitmap.Config.ARGB_8888);
+        w.draw(new Canvas(bmp));
+        try (FileOutputStream out = new FileOutputStream(new File("build/screenshots", "about-popup.png"))) {
+            bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
+        }
+    }
+
     private void render(Activity a, String name) throws Exception {
         ShadowLooper.idleMainLooper();
         View root = a.getWindow().getDecorView();

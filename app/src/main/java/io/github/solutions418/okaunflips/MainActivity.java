@@ -5,7 +5,9 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.text.Html;
 import android.text.format.DateFormat;
+import android.text.method.LinkMovementMethod;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -52,6 +54,7 @@ public class MainActivity extends Activity {
         findViewById(R.id.new_game).setOnClickListener(v -> confirmNewGame());
 
         ((TextView) findViewById(R.id.about)).setText(about());
+        findViewById(R.id.info).setOnClickListener(v -> showInfo());
     }
 
     @Override
@@ -182,6 +185,20 @@ public class MainActivity extends Activity {
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
+    }
+
+    private void showInfo() {
+        AlertDialog d = new AlertDialog.Builder(this)
+                .setTitle(R.string.app_name)
+                .setIcon(R.mipmap.ic_launcher)
+                .setMessage(Html.fromHtml(getString(R.string.about_html, BuildConfig.VERSION_NAME),
+                        Html.FROM_HTML_MODE_LEGACY))
+                .setPositiveButton(R.string.close, null)
+                .show();
+        TextView message = d.findViewById(android.R.id.message);
+        if (message != null) {
+            message.setMovementMethod(LinkMovementMethod.getInstance());
+        }
     }
 
     private CharSequence about() {

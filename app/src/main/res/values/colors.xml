@@ -17,4 +17,5 @@
     <color name="tails">#FFA7AEC0</color>
     <color name="tails_rim">#FF697086</color>
     <color name="icon_background">#FF1D1828</color>
+    <color name="icon_border">#FFFF9500</color>
 </resources>

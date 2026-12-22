@@ -1,3 +1,6 @@
 <resources>
     <string name="app_name">Okaun Flips</string>
+    <string name="info">About</string>
+    <string name="close">Close</string>
+    <string name="about_html"><![CDATA[Version %1$s<br><br>By <a href="https://github.com/solutions418">github.com/solutions418</a><br>Source: <a href="https://github.com/solutions418/okaun-flips">github.com/solutions418/okaun-flips</a>]]></string>
 </resources>

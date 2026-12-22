@@ -2,6 +2,8 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Scaled in a little so the coin sits inside the face of the background. -->
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.8" android:scaleY="0.8">
     <!-- Gold coin -->
     <path android:fillColor="#FFB98A22"
         android:pathData="M54,22a32,32 0,1 1,0 64a32,32 0,1 1,0 -64z" />
@@ -14,4 +16,5 @@
         android:pathData="M54,45a9,9 0,1 1,0 18a9,9 0,1 1,0 -18z" />
     <path android:fillColor="#FF1E1606"
         android:pathData="M54,50a4,4 0,1 1,0 8a4,4 0,1 1,0 -8z" />
+    </group>
 </vector>
